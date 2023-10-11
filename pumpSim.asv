@@ -1,0 +1,24 @@
+r = 0.012904;
+R = 0.038711;
+theta = (40/360)*pi;
+
+d = 2*r;
+lever_arm = (R+r)/2;
+
+c = CombustionChamberClass(45,-5,40,r,R,d,100e3,295);
+idx = 1;
+pos1(idx) = c.pos_shaft1;
+pos2(idx) = c.pos_shaft2;
+speed1(idx) = c.speed_shaft1;
+speed2(idx) = c.speed_shaft2;
+del_t = 1e-8; %seconds
+
+for t = del_t:del_t:100*del_t %some arbitrary end time, long enough for model to reach V_final
+    c = c.moveShafts(del_t,1,1);
+    idx = idx+1;
+    pos1(idx) = c.pos_shaft1;
+    pos2(idx) = c.pos_shaft2;
+    speed1(idx) = c.speed_shaft1;
+    speed2(idx
+    
+end

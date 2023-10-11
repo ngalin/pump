@@ -1,0 +1,54 @@
+classdef ChamberClass
+   properties
+      c_start
+      c_end
+      
+      height
+      length
+      
+      pressure
+      temperature
+      
+      %derived values:
+      volume
+      
+   end
+   methods
+      function chamber = ChamberClass(pos1,pos2) %assume pos1 is leading face, pos2 is leading face of following vane
+          chamber.c_start = pos1;
+          chamber.c_end = pos2;
+      end
+      
+      function obj = setSize(obj,height,length)
+          obj.height = height;
+          obj.length = length;
+      end
+      
+      function obj = setPressure(obj,pressure)
+          obj.pressure = pressure;
+      end
+      
+      function obj = setTemperature(obj,temperature)
+          obj.temperature = temperature;
+      end
+     
+      function vol = calculateVolume(obj)
+          if (obj.c_start > obj.c_end)
+              vol = obj.c_start - obj.c_end;
+          else
+              vol = obj.c_start - obj.c_end + 2*pi;
+          end
+          vol = vol*(obj.length*obj.height)/(2*pi); %volume of segment
+      end
+      
+      function printChamber(obj)
+          disp(rad2deg(obj.c_start))
+          disp(rad2deg(obj.c_end))
+      end
+      
+      function printVolume(obj)
+          disp(obj.calculateVolume(obj)*1000); %in milliliters     
+      end
+      
+   end
+end
