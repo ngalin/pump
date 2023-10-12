@@ -29,6 +29,11 @@ classdef CombustionChamberClass
       int_torque_shaft1
       int_torque_shaft2
       
+      %vents:
+      vent_number = 0;
+      vent_start = [];
+      vent_stop = [];
+      
       %constants:
       polytropic_idx = 1.3
       
@@ -53,6 +58,12 @@ classdef CombustionChamberClass
           
           chamber = initialiseChamberSpeedAccel(chamber,0,0,0);
           chamber = calculateInternalShaftForces(chamber);
+      end
+      
+      function obj = insertVent(obj,v_start, v_stop)
+          obj.vent_number = obj.vent_number + 1;
+          obj.vent_start(obj.vent_number) = v_start;
+          obj.vent_stop(obj.vent_number) = v_stop;
       end
       
       function obj = initialiseChamberSpeedAccel(obj,speed,acceleration,torque)
@@ -147,18 +158,59 @@ classdef CombustionChamberClass
       
       function obj = updateChamberConditions(obj)
           obj = obj.updateChamberLocations();
-          obj = obj.updateChamberPressureTemperature();
+          obj = obj.checkChambersOpenToVents();
+          obj = obj.updateChamberPressuresTemperatures();
           obj = obj.updateChamberTorques();
       end
             
       function obj = updateChamberLocations(obj) %add sanity check that chambers are always 1,2,3,4
           obj.chamber1 = obj.chamber1.setLocation(obj.pos_shaft1 - obj.theta,obj.pos_shaft2);
+          obj.chamber1.openToVent = obj.checkChambersOpenToVents();
           obj.chamber2 = obj.chamber2.setLocation(obj.pos_shaft2 - obj.theta + pi,obj.pos_shaft1);
           obj.chamber3 = obj.chamber3.setLocation(obj.pos_shaft1 - obj.theta + pi,obj.pos_shaft2 + pi);
           obj.chamber4 = obj.chamber4.setLocation(obj.pos_shaft2 - obj.theta,obj.pos_shaft1 + pi);
       end
       
-      function obj = updateChamberPressureTemperature(obj)
+      function obj = checkChambersOpenToVents(obj)
+          for i = 1:1:obj.vent_number
+              if obj.chamber1.c_end > obj.vent_start(i) && obj.chamber1.c_start > obj.vent_start(i)
+                  obj.chamber1.openToVent = 0;
+              elseif obj.chamber1.c_start <  obj.vent_stop(i) && obj.chamber1.c_end < obj.vent_stop(i)
+                  obj.chamber1.openToVent = 0;
+              else
+                  obj.chamber1.openToVent = 1;
+              end
+          end
+          for i = 1:1:obj.vent_number
+              if obj.chamber2.c_end > obj.vent_start(i) && obj.chamber2.c_start > obj.vent_start(i)
+                  obj.chamber2.openToVent = 0;
+              elseif obj.chamber2.c_start <  obj.vent_stop(i) && obj.chamber2.c_end < obj.vent_stop(i)
+                  obj.chamber2.openToVent = 0;
+              else
+                  obj.chamber2.openToVent = 1;
+              end
+          end
+          for i = 1:1:obj.vent_number
+              if obj.chamber3.c_end > obj.vent_start(i) && obj.chamber3.c_start > obj.vent_start(i)
+                  obj.chamber3.openToVent = 0;
+              elseif obj.chamber3.c_start <  obj.vent_stop(i) && obj.chamber3.c_end < obj.vent_stop(i)
+                  obj.chamber3.openToVent = 0;
+              else
+                  obj.chamber3.openToVent = 1;
+              end
+          end
+          for i = 1:1:obj.vent_number
+              if obj.chamber4.c_end > obj.vent_start(i) && obj.chamber4.c_start > obj.vent_start(i)
+                  obj.chamber4.openToVent = 0;
+              elseif obj.chamber4.c_start <  obj.vent_stop(i) && obj.chamber4.c_end < obj.vent_stop(i)
+                  obj.chamber4.openToVent = 0;
+              else
+                  obj.chamber4.openToVent = 1;
+              end
+          end          
+      end
+      
+      function obj = updateChamberPressuresTemperatures(obj)
           vol = obj.chamber1.calculateVolume();
           obj.chamber1.pressure = obj.chamber1.starting_pressure * (obj.chamber1.starting_volume/vol)^obj.polytropic_idx;
           obj.chamber1.temperature = obj.chamber1.starting_temperature * (vol / obj.chamber1.starting_volume)^(1-obj.polytropic_idx);
@@ -175,14 +227,10 @@ classdef CombustionChamberClass
           obj.chamber4.pressure = obj.chamber4.starting_pressure * (obj.chamber4.starting_volume/vol)^obj.polytropic_idx;
           obj.chamber4.temperature = obj.chamber4.starting_temperature * (vol / obj.chamber4.starting_volume)^(1-obj.polytropic_idx);
       end
-
       
       function obj = updateChamberTorques(obj)
           obj = obj.calculateInternalShaftForces();
       end
-          
-       
-          
 %           
 %           idx = 2;
 % del_t = 1e-8; %[s]
@@ -231,8 +279,6 @@ classdef CombustionChamberClass
 %     
 %     idx = idx+1;
 % end
-% 
-%           
 %       end
       
       function obj = calculateChamberLocations(obj)

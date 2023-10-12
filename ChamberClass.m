@@ -9,6 +9,8 @@ classdef ChamberClass
       pressure
       temperature
       
+      openToVent = 0
+      
       %derived values:
       volume
       
