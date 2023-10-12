@@ -120,7 +120,7 @@ classdef CombustionChamberClass
       end
       
       function obj = calculateInternalShaftForces(obj) %forces acting in the anti-clockwise direction are considered positive
-          obj.int_torque_shaft1 = (obj.chamber1.pressure - obj.chamber2.pressure - obj.chamber3.pressure + obj.chamber4.pressure) * obj.A * obj.l;
+          obj.int_torque_shaft1 = (obj.chamber1.pressure - obj.chamber2.pressure + obj.chamber3.pressure - obj.chamber4.pressure) * obj.A * obj.l;
           obj.int_torque_shaft2 = -obj.int_torque_shaft1;
       end
       

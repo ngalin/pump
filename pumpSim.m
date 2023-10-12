@@ -1,3 +1,5 @@
+close all;clear clearvars;
+
 r = 0.012904;
 R = 0.038711;
 theta = (40/360)*pi;
@@ -27,9 +29,11 @@ vol2(idx) = (c.chamber2.calculateVolume()/(2*pi))*pi*c.d*(c.R^2 - c.r^2);
 vol3(idx) = (c.chamber3.calculateVolume()/(2*pi))*pi*c.d*(c.R^2 - c.r^2);
 vol4(idx) = (c.chamber4.calculateVolume()/(2*pi))*pi*c.d*(c.R^2 - c.r^2);
 
+torque1(idx) = c.int_torque_shaft1;
+torque2(idx) = c.int_torque_shaft2;
 
 del_t = 1e-6; %seconds
-N = 1e6;
+N = 1e5;
 for t = del_t:del_t:N*del_t %some arbitrary end time, long enough for model to reach V_final
     c = c.moveShafts(del_t,0,0);
     idx = idx+1;
@@ -42,8 +46,15 @@ for t = del_t:del_t:N*del_t %some arbitrary end time, long enough for model to r
     pressure3(idx) = c.chamber3.pressure;
     pressure4(idx) = c.chamber4.pressure;
     
+    torque1(idx) = c.int_torque_shaft1;
+    torque2(idx) = c.int_torque_shaft2;
+    
     vol1(idx) = (c.chamber1.calculateVolume()/(2*pi))*pi*c.d*(c.R^2 - c.r^2);
     vol2(idx) = (c.chamber2.calculateVolume()/(2*pi))*pi*c.d*(c.R^2 - c.r^2);
     vol3(idx) = (c.chamber3.calculateVolume()/(2*pi))*pi*c.d*(c.R^2 - c.r^2);
     vol4(idx) = (c.chamber4.calculateVolume()/(2*pi))*pi*c.d*(c.R^2 - c.r^2);
+    
+    if mod(idx,N/10) == 0
+        disp(idx);
+    end
 end
