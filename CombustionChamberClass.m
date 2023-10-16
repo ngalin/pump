@@ -172,96 +172,26 @@ classdef CombustionChamberClass
       end
       
       function obj = checkChambersOpenToVents(obj)
-
           res = 0;
           for i = 1:1:obj.vent_number
-              res = res + checkChamberOpenToVent(obj.chamber1.c_start,obj.chamber1.c_end,obj.vent_start(i),obj.vent_stop(i));
+              res = res + checkChamberOpenToVent(obj.chamber1.c_start,obj.chamber1.c_end,obj.vent_start(i),obj.vent_stop(i)); 
           end
           obj.chamber1.openToVent = res;
-          
-%           for i = 1:1:obj.vent_number
-%               if mod(obj.chamber1.c_end,2*pi) > mod(obj.vent_start(i),2*pi) && mod(obj.chamber1.c_start,2*pi) > mod(obj.vent_start(i),2*pi)
-%                   obj.chamber1.openToVent = 0;
-%               elseif mod(obj.chamber1.c_start,2*pi) <  mod(obj.vent_stop(i),2*pi) && mod(obj.chamber1.c_end,2*pi) < mod(obj.vent_stop(i),2*pi)
-%                   obj.chamber1.openToVent = 0;
-%               else
-%                   obj.chamber1.openToVent = 1;
-%               end
-%           end
-          
           res = 0;
           for i = 1:1:obj.vent_number
               res = res + checkChamberOpenToVent(obj.chamber2.c_start,obj.chamber2.c_end,obj.vent_start(i),obj.vent_stop(i));
           end
           obj.chamber2.openToVent = res;
-          
-%           for i = 1:1:obj.vent_number
-%               if mod(obj.chamber2.c_end,2*pi) > mod(obj.vent_start(i),2*pi) && mod(obj.chamber2.c_start,2*pi) > mod(obj.vent_start(i),2*pi)
-%                   obj.chamber2.openToVent = 0;
-%               elseif mod(obj.chamber2.c_start,2*pi) <  mod(obj.vent_stop(i),2*pi) && mod(obj.chamber2.c_end,2*pi) < mod(obj.vent_stop(i),2*pi)
-%                   obj.chamber2.openToVent = 0;
-%               else
-%                   obj.chamber2.openToVent = 1;
-%                   break
-%               end
-%           end
-          
           res = 0;
           for i = 1:1:obj.vent_number
               res = res + checkChamberOpenToVent(obj.chamber3.c_start,obj.chamber3.c_end,obj.vent_start(i),obj.vent_stop(i));
           end
           obj.chamber3.openToVent = res;
-          
-%           for i = 1:1:obj.vent_number
-%               if mod(obj.chamber3.c_end,2*pi) > mod(obj.vent_start(i),2*pi) && mod(obj.chamber3.c_start,2*pi) > mod(obj.vent_start(i),2*pi)
-%                   obj.chamber3.openToVent = 0;
-%               elseif mod(obj.chamber3.c_start,2*pi) <  mod(obj.vent_stop(i),2*pi) && mod(obj.chamber3.c_end,2*pi) < mod(obj.vent_stop(i),2*pi)
-%                   obj.chamber3.openToVent = 0;
-%               else
-%                   obj.chamber3.openToVent = 1;
-%                   break
-%               end
-%           end
-          
           res = 0;
           for i = 1:1:obj.vent_number
               res = res + checkChamberOpenToVent(obj.chamber4.c_start,obj.chamber4.c_end,obj.vent_start(i),obj.vent_stop(i));
           end
           obj.chamber4.openToVent = res;
-          
-          
-%               alpha = obj.chamber4.c_start; %this angle is between -180 and 180
-%               beta =  obj.chamber4.c_end;   %this angle is between -180 and 180
-%               %first check if angles are smaller than -90 degrees
-%               if alpha < -pi/2
-%                   alpha = alpha + 2*pi;
-%               end
-%               if beta < -pi/2
-%                   beta = beta + 2*pi;
-%               end
-%               
-%               v_start = mod(obj.vent_start(i)+pi+2*pi,2*pi)-pi;
-%               v_stop = mod(obj.vent_stop(i)+pi+2*pi,2*pi)-pi;
-%               if v_start < -pi/2
-%                   v_start = v_start + 2*pi;
-%               end
-%               if v_stop < -pi/2
-%                   v_stop = v_stop + 2*pi;
-%               end
-%               
-%               if (alpha < v_start && alpha > v_stop) || (beta < v_start && beta > v_stop)
-%                   obj.chamber4.openToVent = 1;
-%                   break
-%               elseif (alpha > v_start && beta < v_stop)
-%                   obj.chamber4.openToVent = 1;
-%                   break
-%               else
-%                   obj.chamber4.openToVent = 0;
-%                   if i == 2
-%                       obj;
-%                   end
-%               end
-%           end
       end
 
       function res = sameQuadrant(~,loc1,loc2)
