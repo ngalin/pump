@@ -44,6 +44,15 @@ classdef ChamberClass
       end
       
       function obj = setLocation(obj,c_start,c_end)
+          c_start = mod(c_start+pi+2*pi,2*pi)-pi;
+          c_end = mod(c_end+pi+2*pi,2*pi)-pi;
+          
+%         if (c_start < 0) 
+%             c_start = c_start + 2*pi;
+%         end
+%         if (c_end < 0)
+%             c_end = c_end + 2*pi;
+%         end
         obj.c_start = c_start;
         obj.c_end = c_end;
       end

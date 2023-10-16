@@ -14,9 +14,9 @@ J1 = 0.000623; %[kgm^2]
 J2 = J1;
 
 c = CombustionChamberClass(45,-5,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
-c = c.setSpeedShafts(0,0);
+c = c.setSpeedShafts(100,100);
 c = c.insertVent(deg2rad(5),deg2rad(-5));
-c = c.insertVent(deg2rad(185),deg2rad(175));
+c = c.insertVent(deg2rad(-175),deg2rad(175));
 
 idx = 1;
 pos1(idx) = c.pos_shaft1;
@@ -44,7 +44,16 @@ temp3(idx) = c.chamber3.temperature;
 temp4(idx) = c.chamber4.temperature;
 
 chamber1_openToVent(idx) = c.chamber1.openToVent;
-    
+chamber2_openToVent(idx) = c.chamber2.openToVent;
+chamber3_openToVent(idx) = c.chamber3.openToVent;
+chamber4_openToVent(idx) = c.chamber4.openToVent;
+
+pos_chamber1_start(idx) = c.chamber1.c_start;
+pos_chamber1_end(idx) = c.chamber1.c_end;
+
+pos_chamber4_start(idx) = c.chamber4.c_start;
+pos_chamber4_end(idx) = c.chamber4.c_end;
+
 del_t = 1e-6; %seconds
 N = 1e5/2;
 
@@ -60,6 +69,11 @@ for t = del_t:del_t:N*del_t %some arbitrary end time, long enough for model to r
     pressure3(idx) = c.chamber3.pressure;
     pressure4(idx) = c.chamber4.pressure;
     
+    pos_chamber1_start(idx) = c.chamber1.c_start;
+    pos_chamber1_end(idx) = c.chamber1.c_end;
+    pos_chamber4_start(idx) = c.chamber4.c_start;
+    pos_chamber4_end(idx) = c.chamber4.c_end;
+
     torque1(idx) = c.int_torque_shaft1;
     torque2(idx) = c.int_torque_shaft2;
     
@@ -74,6 +88,15 @@ for t = del_t:del_t:N*del_t %some arbitrary end time, long enough for model to r
     temp4(idx) = c.chamber4.temperature;
     
     chamber1_openToVent(idx) = c.chamber1.openToVent;
+    if chamber1_openToVent(idx) == 0
+        idx;
+    end
+    if chamber1_openToVent(idx) == 1
+        idx;
+    end
+    chamber2_openToVent(idx) = c.chamber2.openToVent;
+    chamber3_openToVent(idx) = c.chamber3.openToVent;
+    chamber4_openToVent(idx) = c.chamber4.openToVent;
     
     if mod(idx,N/10) == 0
         disp(idx);

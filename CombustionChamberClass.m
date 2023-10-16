@@ -165,49 +165,113 @@ classdef CombustionChamberClass
             
       function obj = updateChamberLocations(obj) %add sanity check that chambers are always 1,2,3,4
           obj.chamber1 = obj.chamber1.setLocation(obj.pos_shaft1 - obj.theta,obj.pos_shaft2);
-          obj.chamber1.openToVent = obj.checkChambersOpenToVents();
           obj.chamber2 = obj.chamber2.setLocation(obj.pos_shaft2 - obj.theta + pi,obj.pos_shaft1);
           obj.chamber3 = obj.chamber3.setLocation(obj.pos_shaft1 - obj.theta + pi,obj.pos_shaft2 + pi);
           obj.chamber4 = obj.chamber4.setLocation(obj.pos_shaft2 - obj.theta,obj.pos_shaft1 + pi);
+          obj = obj.checkChambersOpenToVents();
       end
       
       function obj = checkChambersOpenToVents(obj)
+
+          res = 0;
           for i = 1:1:obj.vent_number
-              if obj.chamber1.c_end > obj.vent_start(i) && obj.chamber1.c_start > obj.vent_start(i)
-                  obj.chamber1.openToVent = 0;
-              elseif obj.chamber1.c_start <  obj.vent_stop(i) && obj.chamber1.c_end < obj.vent_stop(i)
-                  obj.chamber1.openToVent = 0;
-              else
-                  obj.chamber1.openToVent = 1;
-              end
+              res = res + checkChamberOpenToVent(obj.chamber1.c_start,obj.chamber1.c_end,obj.vent_start(i),obj.vent_stop(i));
           end
+          obj.chamber1.openToVent = res;
+          
+%           for i = 1:1:obj.vent_number
+%               if mod(obj.chamber1.c_end,2*pi) > mod(obj.vent_start(i),2*pi) && mod(obj.chamber1.c_start,2*pi) > mod(obj.vent_start(i),2*pi)
+%                   obj.chamber1.openToVent = 0;
+%               elseif mod(obj.chamber1.c_start,2*pi) <  mod(obj.vent_stop(i),2*pi) && mod(obj.chamber1.c_end,2*pi) < mod(obj.vent_stop(i),2*pi)
+%                   obj.chamber1.openToVent = 0;
+%               else
+%                   obj.chamber1.openToVent = 1;
+%               end
+%           end
+          
+          res = 0;
           for i = 1:1:obj.vent_number
-              if obj.chamber2.c_end > obj.vent_start(i) && obj.chamber2.c_start > obj.vent_start(i)
-                  obj.chamber2.openToVent = 0;
-              elseif obj.chamber2.c_start <  obj.vent_stop(i) && obj.chamber2.c_end < obj.vent_stop(i)
-                  obj.chamber2.openToVent = 0;
-              else
-                  obj.chamber2.openToVent = 1;
-              end
+              res = res + checkChamberOpenToVent(obj.chamber2.c_start,obj.chamber2.c_end,obj.vent_start(i),obj.vent_stop(i));
           end
+          obj.chamber2.openToVent = res;
+          
+%           for i = 1:1:obj.vent_number
+%               if mod(obj.chamber2.c_end,2*pi) > mod(obj.vent_start(i),2*pi) && mod(obj.chamber2.c_start,2*pi) > mod(obj.vent_start(i),2*pi)
+%                   obj.chamber2.openToVent = 0;
+%               elseif mod(obj.chamber2.c_start,2*pi) <  mod(obj.vent_stop(i),2*pi) && mod(obj.chamber2.c_end,2*pi) < mod(obj.vent_stop(i),2*pi)
+%                   obj.chamber2.openToVent = 0;
+%               else
+%                   obj.chamber2.openToVent = 1;
+%                   break
+%               end
+%           end
+          
+          res = 0;
           for i = 1:1:obj.vent_number
-              if obj.chamber3.c_end > obj.vent_start(i) && obj.chamber3.c_start > obj.vent_start(i)
-                  obj.chamber3.openToVent = 0;
-              elseif obj.chamber3.c_start <  obj.vent_stop(i) && obj.chamber3.c_end < obj.vent_stop(i)
-                  obj.chamber3.openToVent = 0;
-              else
-                  obj.chamber3.openToVent = 1;
-              end
+              res = res + checkChamberOpenToVent(obj.chamber3.c_start,obj.chamber3.c_end,obj.vent_start(i),obj.vent_stop(i));
           end
+          obj.chamber3.openToVent = res;
+          
+%           for i = 1:1:obj.vent_number
+%               if mod(obj.chamber3.c_end,2*pi) > mod(obj.vent_start(i),2*pi) && mod(obj.chamber3.c_start,2*pi) > mod(obj.vent_start(i),2*pi)
+%                   obj.chamber3.openToVent = 0;
+%               elseif mod(obj.chamber3.c_start,2*pi) <  mod(obj.vent_stop(i),2*pi) && mod(obj.chamber3.c_end,2*pi) < mod(obj.vent_stop(i),2*pi)
+%                   obj.chamber3.openToVent = 0;
+%               else
+%                   obj.chamber3.openToVent = 1;
+%                   break
+%               end
+%           end
+          
+          res = 0;
           for i = 1:1:obj.vent_number
-              if obj.chamber4.c_end > obj.vent_start(i) && obj.chamber4.c_start > obj.vent_start(i)
-                  obj.chamber4.openToVent = 0;
-              elseif obj.chamber4.c_start <  obj.vent_stop(i) && obj.chamber4.c_end < obj.vent_stop(i)
-                  obj.chamber4.openToVent = 0;
-              else
-                  obj.chamber4.openToVent = 1;
-              end
-          end          
+              res = res + checkChamberOpenToVent(obj.chamber4.c_start,obj.chamber4.c_end,obj.vent_start(i),obj.vent_stop(i));
+          end
+          obj.chamber4.openToVent = res;
+          
+          
+%               alpha = obj.chamber4.c_start; %this angle is between -180 and 180
+%               beta =  obj.chamber4.c_end;   %this angle is between -180 and 180
+%               %first check if angles are smaller than -90 degrees
+%               if alpha < -pi/2
+%                   alpha = alpha + 2*pi;
+%               end
+%               if beta < -pi/2
+%                   beta = beta + 2*pi;
+%               end
+%               
+%               v_start = mod(obj.vent_start(i)+pi+2*pi,2*pi)-pi;
+%               v_stop = mod(obj.vent_stop(i)+pi+2*pi,2*pi)-pi;
+%               if v_start < -pi/2
+%                   v_start = v_start + 2*pi;
+%               end
+%               if v_stop < -pi/2
+%                   v_stop = v_stop + 2*pi;
+%               end
+%               
+%               if (alpha < v_start && alpha > v_stop) || (beta < v_start && beta > v_stop)
+%                   obj.chamber4.openToVent = 1;
+%                   break
+%               elseif (alpha > v_start && beta < v_stop)
+%                   obj.chamber4.openToVent = 1;
+%                   break
+%               else
+%                   obj.chamber4.openToVent = 0;
+%                   if i == 2
+%                       obj;
+%                   end
+%               end
+%           end
+      end
+
+      function res = sameQuadrant(~,loc1,loc2)
+          temp_loc1 = mod(loc1,2*pi);
+          temp_loc2 = mod(loc2,2*pi);
+          if (temp_loc1 - temp_loc2) <= pi/2
+              res = 1;
+          else
+              res = 0;
+          end
       end
       
       function obj = updateChamberPressuresTemperatures(obj)
@@ -358,3 +422,33 @@ classdef CombustionChamberClass
       
    end
 end
+
+      function res = checkChamberOpenToVent(c_start,c_end,v_start,v_stop)
+          alpha = c_start; %this angle is between -180 and 180
+          beta =  c_end;   %this angle is between -180 and 180
+          %first check if angles are smaller than -90 degrees
+          if alpha < -pi/2
+              alpha = alpha + 2*pi;
+          end
+          if beta < -pi/2
+              beta = beta + 2*pi;
+          end
+          
+          v_start = mod(v_start+pi+2*pi,2*pi)-pi;
+          v_stop = mod(v_stop+pi+2*pi,2*pi)-pi;
+          if v_start < -pi/2
+              v_start = v_start + 2*pi;
+          end
+          if v_stop < -pi/2
+              v_stop = v_stop + 2*pi;
+          end
+          
+          if (alpha < v_start && alpha > v_stop) || (beta < v_start && beta > v_stop)
+              res = 1;
+          elseif (alpha > v_start && beta < v_stop)
+              res = 1;
+          else
+              res = 0;
+          end
+      end
+      
