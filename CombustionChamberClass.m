@@ -168,7 +168,10 @@ classdef CombustionChamberClass
           obj.chamber2 = obj.chamber2.setLocation(obj.pos_shaft2 - obj.theta + pi,obj.pos_shaft1);
           obj.chamber3 = obj.chamber3.setLocation(obj.pos_shaft1 - obj.theta + pi,obj.pos_shaft2 + pi);
           obj.chamber4 = obj.chamber4.setLocation(obj.pos_shaft2 - obj.theta,obj.pos_shaft1 + pi);
-          obj = obj.checkChambersOpenToVents();
+      end
+      
+      function obj = updatePressureTemperature(~,chamber)
+          obj = chamber;
       end
       
       function obj = checkChambersOpenToVents(obj)
@@ -220,60 +223,24 @@ classdef CombustionChamberClass
           vol = obj.chamber4.calculateVolume();
           obj.chamber4.pressure = obj.chamber4.starting_pressure * (obj.chamber4.starting_volume/vol)^obj.polytropic_idx;
           obj.chamber4.temperature = obj.chamber4.starting_temperature * (vol / obj.chamber4.starting_volume)^(1-obj.polytropic_idx);
+          
+          if obj.chamber1.openToVent
+              obj.chamber1 = obj.chamber1.updatePressureTemperatureAtmospheric();
+          end
+          if obj.chamber2.openToVent
+              obj.chamber2 = obj.chamber2.updatePressureTemperatureAtmospheric();
+          end
+          if obj.chamber3.openToVent
+              obj.chamber3 = obj.chamber3.updatePressureTemperatureAtmospheric();
+          end
+          if obj.chamber4.openToVent
+              obj.chamber4 = obj.chamber4.updatePressureTemperatureAtmospheric();
+          end     
       end
       
       function obj = updateChamberTorques(obj)
           obj = obj.calculateInternalShaftForces();
       end
-%           
-%           idx = 2;
-% del_t = 1e-8; %[s]
-% %anti-clockwise direction is positive
-% for t = del_t:del_t:1.0 %some arbitrary end time, long enough for model to reach V_final
-%     delta_speed_leading = vane_accel_leading(idx-1) * del_t;
-%     delta_speed_following = vane_accel_following(idx-1) * del_t;
-%     
-%     vane_vel_leading(idx) = vane_vel_leading(idx-1) + delta_speed_leading;
-%     vane_vel_following(idx) = vane_vel_following(idx-1) + delta_speed_following;
-%     
-%     delta_x_leading = vane_vel_leading(idx-1)*del_t + vane_accel_leading(idx-1)*del_t^2 / 2;
-%     delta_x_following = vane_vel_following(idx-1)*del_t + vane_accel_following(idx-1)*del_t^2 / 2;
-%     
-%     vane_pos_leading(idx) = vane_pos_leading(idx-1) + delta_x_leading;
-%     vane_pos_following(idx) = vane_pos_following(idx-1) + delta_x_following;
-%     x(idx) = vane_pos_leading(idx) - vane_pos_following(idx);
-%     
-%     time(idx) = t;
-%     
-%     V(idx) = d * (R^2 - r^2) * x(idx) * 0.5;
-%     
-%     pressure(idx) = pressure(1) * (V(1)/V(idx))^polytropic_idx;
-%     temperature(idx) = temperature(1)*(V(idx)/V(1))^(1-polytropic_idx);
-%     Fp(idx) = pressure(idx-1) * 2 * vane_area;% - suction_pressure * area;
-%     torque_from_gases(idx) = Fp(idx) * lever_arm;
-%     
-%     vane_torque_leading(idx) = -torque_to_apply + torque_from_gases(idx);
-%     vane_torque_following(idx) = +torque_to_apply - torque_from_gases(idx);
-%     vane_accel_leading(idx) = vane_torque_leading(idx) / vane_moment_of_inertia;
-%     vane_accel_following(idx) = vane_torque_following(idx) / vane_moment_of_inertia;
-% 
-%     work(idx) = torque_from_gases(idx) * delta_x_leading - torque_from_gases(idx) * delta_x_following; %this is a product of torque applied by gases, and delta_x
-%     vane_work_leading(idx) = -torque_to_apply * delta_x_leading;
-%     vane_work_following(idx) = +torque_to_apply * delta_x_following;
-%     
-%     bisector_pos(idx) = (vane_pos_leading(idx)+vane_pos_following(idx))/2;
-%     if (V(idx) <= V_initial/compression_ratio)
-%         fprintf("ended loop as max compression achieved\n");
-%         break;
-%     end
-%     if (bisector_pos(idx) >= pi/2) 
-%         fprintf("ended loop as reached 90 deg rev\n");
-%         break;
-%     end
-%     
-%     idx = idx+1;
-% end
-%       end
       
       function obj = calculateChamberLocations(obj)
           obj.chamber1 = ChamberClass(obj.pos_shaft1 - obj.theta,obj.pos_shaft2);

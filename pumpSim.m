@@ -14,7 +14,7 @@ J1 = 0.000623; %[kgm^2]
 J2 = J1;
 
 c = CombustionChamberClass(45,-5,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
-c = c.setSpeedShafts(1000,1000);
+c = c.setSpeedShafts(100,100);
 c = c.insertVent(deg2rad(5),deg2rad(-5));
 c = c.insertVent(deg2rad(-175),deg2rad(175));
 

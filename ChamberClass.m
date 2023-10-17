@@ -19,6 +19,9 @@ classdef ChamberClass
       starting_volume
       starting_temperature
       
+      atmospheric_pressure = 100e3;
+      atmospheric_temperature = 295;
+      
    end
    methods
       function chamber = ChamberClass(pos1,pos2) %assume pos1 is leading face, pos2 is following face %TODO - insert check that this is correct
@@ -55,6 +58,11 @@ classdef ChamberClass
 %         end
         obj.c_start = c_start;
         obj.c_end = c_end;
+      end
+      
+      function obj = updatePressureTemperatureAtmospheric(obj)
+          obj.pressure = obj.atmospheric_pressure;
+          obj.temperature = obj.atmospheric_temperature;
       end
       
       function vol = calculateVolume(obj) %volume in the angular sense, we don't know about the inner/outer radius, so can't calculate physical volume of chamber
