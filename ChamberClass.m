@@ -8,6 +8,7 @@ classdef ChamberClass
       
       pressure
       temperature
+      moles
       
       openToVent = 0
       
@@ -21,6 +22,8 @@ classdef ChamberClass
       
       atmospheric_pressure = 100e3;
       atmospheric_temperature = 295;
+      R = 8.314; %[J / mol·K]
+      polytropic_idx = 1.3;
       
    end
    methods
@@ -46,28 +49,35 @@ classdef ChamberClass
          obj.starting_volume = volume; 
       end
       
+      function moles = calcMoles(obj)
+          moles = obj.pressure * obj.volume / obj.temperature;
+      end
+      
       function obj = setLocation(obj,c_start,c_end)
           c_start = mod(c_start+pi+2*pi,2*pi)-pi;
           c_end = mod(c_end+pi+2*pi,2*pi)-pi;
-          
-%         if (c_start < 0) 
-%             c_start = c_start + 2*pi;
-%         end
-%         if (c_end < 0)
-%             c_end = c_end + 2*pi;
-%         end
-        obj.c_start = c_start;
-        obj.c_end = c_end;
+          obj.c_start = c_start;
+          obj.c_end = c_end;
       end
       
       function obj = updatePressureTemperatureAtmospheric(obj)
           obj.pressure = obj.atmospheric_pressure;
           obj.temperature = obj.atmospheric_temperature;
+          obj.moles = obj.calcMoles();
+      end
+      
+      function obj = updatePressureTemperature(obj)
+          obj.volume = obj.calculateVolume();
+          obj.pressure = obj.starting_pressure * (obj.starting_volume/obj.volume)^obj.polytropic_idx;
+          obj.temperature = obj.starting_temperature * (obj.volume / obj.starting_volume)^(1-obj.polytropic_idx);
+          obj.moles = obj.calcMoles();
       end
       
       function vol = calculateVolume(obj) %volume in the angular sense, we don't know about the inner/outer radius, so can't calculate physical volume of chamber
           if (obj.c_start > obj.c_end)
               vol = obj.c_start - obj.c_end;
+          elseif abs(obj.c_start - obj.c_end) < 1e-4
+              vol = 0;
           else
               vol = obj.c_start - obj.c_end + 2*pi;
           end
