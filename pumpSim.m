@@ -13,9 +13,9 @@ lever_arm = (R+r)/2;
 J1 = 0.000623; %[kgm^2]
 J2 = J1;
 
-c = CombustionChamberClass(45,-5,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
-%c = CombustionChamberClass(40,0,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
-c = c.setSpeedShafts(100,100);
+%c = CombustionChamberClass(45,-5,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
+c = CombustionChamberClass(40,0,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
+c = c.setSpeedShafts(0,0);
 
 % % %IN VENTS:
 % c = c.insertVent(deg2rad(0),deg2rad(-40));
@@ -28,8 +28,8 @@ c = c.setSpeedShafts(100,100);
 c = c.insertVent(deg2rad(5),deg2rad(-5));
 c = c.insertVent(deg2rad(-175),deg2rad(175));
 
-external_torque_vane1 = 1;
-external_torque_vane2 = -1;
+external_torque_vane1 = 0;
+external_torque_vane2 = 1;
 
 idx = 1;
 pos1(idx) = c.pos_shaft1;
@@ -71,10 +71,17 @@ moles2(idx) = c.chamber2.moles;
 moles3(idx) = c.chamber3.moles;
 moles4(idx) = c.chamber4.moles;
 
+ext_torque1(idx) = external_torque_vane1;
+ext_torque2(idx) = external_torque_vane2;
+
 del_t = 1e-6; %seconds
 N = 1e5/2;
 
 for t = del_t:del_t:N*del_t %some arbitrary end time, long enough for model to reach V_final
+    external_torque_vane1 = -c.int_torque_shaft1;
+    ext_torque1(idx) = external_torque_vane1;
+    ext_torque2(idx) = external_torque_vane2;
+
     c = c.moveShafts(del_t,external_torque_vane1,external_torque_vane2); %here is where we apply external torque
     idx = idx+1;
     pos1(idx) = c.pos_shaft1;

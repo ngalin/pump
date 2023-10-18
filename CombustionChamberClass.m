@@ -23,7 +23,7 @@ classdef CombustionChamberClass
       speed_shaft2
       accel_shaft1
       accel_shaft2
-      
+
       ext_torque_shaft1
       ext_torque_shaft2
       int_torque_shaft1
@@ -57,7 +57,7 @@ classdef CombustionChamberClass
           chamber = setVolumes(chamber);
           chamber = calcMoles(chamber);
           
-          chamber = initialiseChamberSpeedAccel(chamber,0,0,0);
+          chamber = initialiseChamberSpeedAccel(chamber,0,0);
           chamber = calculateInternalShaftForces(chamber);
       end
       
@@ -67,13 +67,13 @@ classdef CombustionChamberClass
           obj.vent_stop(obj.vent_number) = v_stop;
       end
       
-      function obj = initialiseChamberSpeedAccel(obj,speed,acceleration,torque)
+      function obj = initialiseChamberSpeedAccel(obj,speed,acceleration)
           obj.speed_shaft1 = speed;
           obj.speed_shaft2 = speed;
           obj.accel_shaft1 = acceleration;
           obj.accel_shaft2 = acceleration;
-          obj.ext_torque_shaft1 = torque;
-          obj.ext_torque_shaft2 = torque;
+          obj.ext_torque_shaft1 = 0;
+          obj.ext_torque_shaft2 = 0;
       end
       
       function obj = setChamberDimensions(obj,shaft_radius,chamber_radius,chamber_height)
