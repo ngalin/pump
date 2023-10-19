@@ -3,19 +3,52 @@ close all;clear clear all;
 ext_pressure = 100e3; %[Pa]
 ext_temperature = 295; %[K]
 
-r = 0.012904;
-R = 0.038711;
-theta = (40/360)*pi;
+r = 0.012904; %[m] shaft radius
+R = 0.038711; %[m] vane outer radius
+theta = (40/360)*pi; %[deg] vane angular width
 
-d = 2*r;
-lever_arm = (R+r)/2;
+d = 2*r; %[m] vane thickness
+lever_arm = (R+r)/2; %[m] vane lever arm
 
-J1 = 0.000623; %[kgm^2]
-J2 = J1;
+J1 = 0.000623; %[kgm^2] - moment of inertia of vane (calculated from Python engine sim, using standard steel density)
+J2 = J1; %[kgm^2] - moment of inertia of vane
 
+%speed, motion profile:
+time_step = 0.01;%[second]
+shaft1_motion_seq = [45, 180, 225, 360, 405]; %[degrees]
+shaft2_motion_seq = [0, 45, 180, 225, 360]; %[degrees]
+% shaft1_motion_seq = [45, 112.5, 180, 202.5, 225, 292.5, 360];
+% shaft1_dist_seq = shaft1_motion_seq(2:end) - shaft1_motion_seq(1:end-1);
+% shaft1_halfDist_seq = shaft1_dist_seq / 2;
+shaft1_halfDist_seq = deg2rad([67.5, 67.5, 22.5, 22.5, 67.5, 67.5, 22.5, 22.5]);
+shaft1_accel_seq = shaft1_halfDist_seq / time_step^2; %not multiplying by two, because we increase and decrease speed over the interval, to have starting speed, equal to ending speed, d = a*t^2/2
+shaft2_halfDist_seq = deg2rad([22.5, 22.5, 67.5, 67.5, 22.5, 22.5, 67.5, 67.5]);
+shaft2_accel_seq = shaft2_halfDist_seq / time_step^2;
+
+%converting the acceleration to torque: (this is the external torque to be
+%applied to vanes as they move over the angular intervals given in
+%shaft1/2_motion_seq:
+%NOTE: need to apply the torque with alternating signs: acceleration
+%followed by deceleration. 
+shaft1_torq_seq = shaft1_accel_seq * J1;
+shaft2_torq_seq = shaft2_accel_seq * J2;
+
+%so, when moving from 40 to 180 degrees shaft1 has speed equal to
+%(180-40)/time_step, and then from 180 to 220 degrees has a speed equal to
+%(220-180)/time_step, etc. 
 %c = CombustionChamberClass(45,-5,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
-c = CombustionChamberClass(40,0,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
+c = CombustionChamberClass(45,0,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
+%later I think I can change the starting speed of the shafts independently
+%of the external torque to increase the flow, but for now, leave it at zero
 c = c.setSpeedShafts(0,0);
+
+% %IN VENTS:
+c = c.insertVent(deg2rad(45),deg2rad(5));
+c = c.insertVent(deg2rad(-135),deg2rad(-175));
+
+%OUT VENTS:
+c = c.insertVent(deg2rad(0),deg2rad(-40));
+c = c.insertVent(deg2rad(180),deg2rad(140));
 
 % % %IN VENTS:
 % c = c.insertVent(deg2rad(0),deg2rad(-40));
@@ -24,12 +57,14 @@ c = c.setSpeedShafts(0,0);
 % %OUT VENTS:
 % c = c.insertVent(deg2rad(40),deg2rad(0));
 % c = c.insertVent(deg2rad(-140),deg2rad(-180));
+% 
+% c = c.insertVent(deg2rad(5),deg2rad(-5));
+% c = c.insertVent(deg2rad(-175),deg2rad(175));
 
-c = c.insertVent(deg2rad(5),deg2rad(-5));
-c = c.insertVent(deg2rad(-175),deg2rad(175));
-
+%constant external torque to be applied, could model torque to overcome
+%friction:
 external_torque_vane1 = 0;
-external_torque_vane2 = 1;
+external_torque_vane2 = 0;
 
 idx = 1;
 pos1(idx) = c.pos_shaft1;
@@ -75,10 +110,47 @@ ext_torque1(idx) = external_torque_vane1;
 ext_torque2(idx) = external_torque_vane2;
 
 del_t = 1e-6; %seconds
-N = 1e5/2;
+N = 3e5/2;
+total_time = del_t*N
 
-for t = del_t:del_t:N*del_t %some arbitrary end time, long enough for model to reach V_final
+for t = del_t:del_t:N*del_t %some arbitrary end time
+    if idx == 21616
+        idx;
+    end
     external_torque_vane1 = -c.int_torque_shaft1;
+    external_torque_vane2 = -c.int_torque_shaft2;
+    
+    if pos1(idx) < deg2rad(112.5)
+        external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(1);
+    elseif (pos1(idx) >= deg2rad(112.5)) && (pos1(idx) < deg2rad(180))
+        external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(2);
+    elseif (pos1(idx) >= deg2rad(180)) && (pos1(idx) < deg2rad(202.5))
+        external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(3);
+    elseif (pos1(idx) >= deg2rad(202.5)) && (pos1(idx) < deg2rad(225))
+        external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(4);
+    elseif (pos1(idx) >= deg2rad(225)) && (pos1(idx) < deg2rad(292.5))
+        external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(5);
+    elseif (pos1(idx) >= deg2rad(292.5)) && (pos1(idx) < deg2rad(360))
+        external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(6);
+    else
+        idx;
+    end
+    if pos2(idx) < deg2rad(22.5)
+        external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(1);
+    elseif (pos2(idx) >= deg2rad(22.5)) && (pos2(idx) < deg2rad(45))
+        external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(2);
+    elseif (pos2(idx) >= deg2rad(45)) && (pos2(idx) < deg2rad(112.5))
+        external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(3);
+    elseif (pos2(idx) >= deg2rad(112.5)) && (pos2(idx) < deg2rad(180))
+        external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(4);
+    elseif (pos2(idx) >= deg2rad(180)) && (pos2(idx) < deg2rad(202.5))
+        external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(5);
+    elseif (pos2(idx) >= deg2rad(202.5)) && (pos2(idx) < deg2rad(225))
+        external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(6);
+    else
+        idx;
+    end
+    
     ext_torque1(idx) = external_torque_vane1;
     ext_torque2(idx) = external_torque_vane2;
 

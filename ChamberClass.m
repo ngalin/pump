@@ -10,7 +10,8 @@ classdef ChamberClass
       temperature
       moles
       
-      openToVent = 0
+      openToVent = 0;
+      openToVentNum = NaN;
       
       %derived values:
       volume
@@ -54,6 +55,12 @@ classdef ChamberClass
       end
       
       function obj = setLocation(obj,c_start,c_end)
+          if c_start < 0
+              c_start = c_start + 2*pi;
+          end
+%           if c_start < c_end %sometimes the motion of vanes causes a small numerical error
+%               c_end = c_start;
+%           end
           c_start = mod(c_start+pi+2*pi,2*pi)-pi;
           c_end = mod(c_end+pi+2*pi,2*pi)-pi;
           obj.c_start = c_start;
@@ -68,9 +75,15 @@ classdef ChamberClass
       
       function obj = updatePressureTemperature(obj)
           obj.volume = obj.calculateVolume();
-          obj.pressure = obj.starting_pressure * (obj.starting_volume/obj.volume)^obj.polytropic_idx;
-          obj.temperature = obj.starting_temperature * (obj.volume / obj.starting_volume)^(1-obj.polytropic_idx);
-          obj.moles = obj.calcMoles();
+          if obj.volume == 0
+              obj.pressure = obj.starting_pressure;
+              obj.temperature = obj.starting_temperature;
+              obj.moles = 0;
+          else
+              obj.pressure = obj.starting_pressure * (obj.starting_volume/obj.volume)^obj.polytropic_idx;
+              obj.temperature = obj.starting_temperature * (obj.volume / obj.starting_volume)^(1-obj.polytropic_idx);
+              obj.moles = obj.calcMoles();
+          end
       end
       
       function vol = calculateVolume(obj) %volume in the angular sense, we don't know about the inner/outer radius, so can't calculate physical volume of chamber

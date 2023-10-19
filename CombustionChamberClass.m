@@ -186,21 +186,33 @@ classdef CombustionChamberClass
           res = 0;
           for i = 1:1:obj.vent_number
               res = res + checkChamberOpenToVent(obj.chamber1.c_start,obj.chamber1.c_end,obj.vent_start(i),obj.vent_stop(i)); 
+              if res == 1
+                  obj.chamber1.openToVentNum = i;
+              end
           end
           obj.chamber1.openToVent = res;
           res = 0;
           for i = 1:1:obj.vent_number
               res = res + checkChamberOpenToVent(obj.chamber2.c_start,obj.chamber2.c_end,obj.vent_start(i),obj.vent_stop(i));
+              if res == 1
+                  obj.chamber1.openToVentNum = i;
+              end
           end
           obj.chamber2.openToVent = res;
           res = 0;
           for i = 1:1:obj.vent_number
               res = res + checkChamberOpenToVent(obj.chamber3.c_start,obj.chamber3.c_end,obj.vent_start(i),obj.vent_stop(i));
+              if res == 1
+                  obj.chamber1.openToVentNum = i;
+              end              
           end
           obj.chamber3.openToVent = res;
           res = 0;
           for i = 1:1:obj.vent_number
               res = res + checkChamberOpenToVent(obj.chamber4.c_start,obj.chamber4.c_end,obj.vent_start(i),obj.vent_stop(i));
+              if res == 1
+                  obj.chamber1.openToVentNum = i;
+              end                 
           end
           obj.chamber4.openToVent = res;
       end
@@ -330,8 +342,13 @@ end
               beta = beta + 2*pi;
           end
           
-          v_start = mod(v_start+pi+2*pi,2*pi)-pi;
-          v_stop = mod(v_stop+pi+2*pi,2*pi)-pi;
+          if v_start ~= pi
+            v_start = mod(v_start+pi+2*pi,2*pi)-pi;
+          end
+          if v_stop ~= pi
+            v_stop = mod(v_stop+pi+2*pi,2*pi)-pi;
+          end
+          
           if v_start < -pi/2
               v_start = v_start + 2*pi;
           end
