@@ -12,6 +12,7 @@ classdef ChamberClass
       
       openToVent = 0;
       openToVentNum = NaN;
+      openToVentType = 0;
       
       %derived values:
       volume
@@ -65,6 +66,12 @@ classdef ChamberClass
           c_end = mod(c_end+pi+2*pi,2*pi)-pi;
           obj.c_start = c_start;
           obj.c_end = c_end;
+      end
+      
+      function obj = initVents(obj)
+          obj.openToVent = 0;
+          obj.openToVentNum = NaN;
+          obj.openToVentType = 0;
       end
       
       function obj = updatePressureTemperatureAtmospheric(obj)

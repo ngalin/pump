@@ -33,6 +33,7 @@ classdef CombustionChamberClass
       vent_number = 0;
       vent_start = [];
       vent_stop = [];
+      vent_dir = [];
       
       %constants:
       polytropic_idx = 1.3
@@ -61,10 +62,11 @@ classdef CombustionChamberClass
           chamber = calculateInternalShaftForces(chamber);
       end
       
-      function obj = insertVent(obj,v_start, v_stop)
+      function obj = insertVent(obj,v_start, v_stop,dir)
           obj.vent_number = obj.vent_number + 1;
           obj.vent_start(obj.vent_number) = v_start;
           obj.vent_stop(obj.vent_number) = v_stop;
+          obj.vent_dir(obj.vent_number) = dir;
       end
       
       function obj = initialiseChamberSpeedAccel(obj,speed,acceleration)
@@ -183,38 +185,46 @@ classdef CombustionChamberClass
 %       end
       
       function obj = checkChambersOpenToVents(obj)
-          res = 0;
+          obj.chamber1.initVents();
+          obj.chamber2.initVents();
+          obj.chamber3.initVents();
+          obj.chamber4.initVents();
+          
           for i = 1:1:obj.vent_number
-              res = res + checkChamberOpenToVent(obj.chamber1.c_start,obj.chamber1.c_end,obj.vent_start(i),obj.vent_stop(i)); 
+              res = checkChamberOpenToVent(obj.chamber1.c_start,obj.chamber1.c_end,obj.vent_start(i),obj.vent_stop(i)); 
               if res == 1
+                  obj.chamber1.openToVent = res;
                   obj.chamber1.openToVentNum = i;
+                  obj.chamber1.openToVentType = obj.vent_dir(i);
               end
           end
-          obj.chamber1.openToVent = res;
-          res = 0;
+          
           for i = 1:1:obj.vent_number
-              res = res + checkChamberOpenToVent(obj.chamber2.c_start,obj.chamber2.c_end,obj.vent_start(i),obj.vent_stop(i));
+              res = checkChamberOpenToVent(obj.chamber2.c_start,obj.chamber2.c_end,obj.vent_start(i),obj.vent_stop(i));
               if res == 1
-                  obj.chamber1.openToVentNum = i;
+                  obj.chamber2.openToVent = res;
+                  obj.chamber2.openToVentNum = i;
+                  obj.chamber2.openToVentType = obj.vent_dir(i);
               end
           end
-          obj.chamber2.openToVent = res;
-          res = 0;
+          
           for i = 1:1:obj.vent_number
-              res = res + checkChamberOpenToVent(obj.chamber3.c_start,obj.chamber3.c_end,obj.vent_start(i),obj.vent_stop(i));
+              res = checkChamberOpenToVent(obj.chamber3.c_start,obj.chamber3.c_end,obj.vent_start(i),obj.vent_stop(i));
               if res == 1
-                  obj.chamber1.openToVentNum = i;
+                  obj.chamber3.openToVent = res;
+                  obj.chamber3.openToVentNum = i;
+                  obj.chamber3.openToVentType = obj.vent_dir(i);
               end              
           end
-          obj.chamber3.openToVent = res;
-          res = 0;
+          
           for i = 1:1:obj.vent_number
-              res = res + checkChamberOpenToVent(obj.chamber4.c_start,obj.chamber4.c_end,obj.vent_start(i),obj.vent_stop(i));
+              res = checkChamberOpenToVent(obj.chamber4.c_start,obj.chamber4.c_end,obj.vent_start(i),obj.vent_stop(i));
               if res == 1
-                  obj.chamber1.openToVentNum = i;
+                  obj.chamber4.openToVent = res;
+                  obj.chamber4.openToVentNum = i;
+                  obj.chamber4.openToVentType = obj.vent_dir(i);
               end                 
           end
-          obj.chamber4.openToVent = res;
       end
 
       function res = sameQuadrant(~,loc1,loc2)
@@ -332,36 +342,97 @@ classdef CombustionChamberClass
 end
 
       function res = checkChamberOpenToVent(c_start,c_end,v_start,v_stop)
-          alpha = c_start; %this angle is between -180 and 180
-          beta =  c_end;   %this angle is between -180 and 180
-          %first check if angles are smaller than -90 degrees
-          if alpha < -pi/2
-              alpha = alpha + 2*pi;
+          alpha = round(c_start,4); %this angle is between -180 and 180
+          beta =  round(c_end,4);   %this angle is between -180 and 180
+          v_start_ = round(v_start,4); %this angle is between -180 and 180
+          v_stop_ = round(v_stop,4); %this angle is between -180 and 180
+
+          %locate mid-point, and normalise all the angles around this mid
+          %angle
+          mid_angle = (alpha+beta)/2;
+          alpha = alpha - mid_angle;
+          beta = beta - mid_angle;
+          v_start_ = v_start_ - mid_angle;
+          v_stop_ = v_stop_ - mid_angle;
+     
+          %now renormalise all the angles to be between -180 and 180
+          if alpha ~= deg2rad(180)
+              alpha = mod(alpha+pi+2*pi,2*pi)-pi;
           end
-          if beta < -pi/2
-              beta = beta + 2*pi;
+          if beta ~= deg2rad(180)
+              beta = mod(beta+pi+2*pi,2*pi)-pi;
+          end
+          if v_start_ ~= deg2rad(180)
+              v_start_ = mod(v_start_+pi+2*pi,2*pi)-pi;
+          end
+          if v_stop_ ~= deg2rad(180)
+              v_stop_ = mod(v_stop_+pi+2*pi,2*pi)-pi;
           end
           
-          if v_start ~= pi
-            v_start = mod(v_start+pi+2*pi,2*pi)-pi;
-          end
-          if v_stop ~= pi
-            v_stop = mod(v_stop+pi+2*pi,2*pi)-pi;
-          end
+%           % and now, just make sure that if the angle happens to be 180
+%           % degrees, it is not switched to -180 degrees:
+%           
+%           % sector:
+%           if (alpha_t < 0 && alpha > 0) || (alpha_t > 0 && alpha < 0)
+%               alpha = alpha_t*-1;
+%           end
+%           if (beta_t < 0 && beta > 0) || (beta_t > 0 && beta < 0)
+%               beta = beta_t*-1;
+%           end
+%           if (v_start_t < 0 && v_start_ > 0) || (v_start_t > 0 && v_start_ < 0)
+%               v_start_ = v_start_t*-1;
+%           end
+%           if (v_stop_t < 0 && v_stop_ > 0) || (v_stop_t > 0 && v_stop_ < 0)
+%               v_stop_ = v_stop_t*-1;
+%           end          
           
-          if v_start < -pi/2
-              v_start = v_start + 2*pi;
-          end
-          if v_stop < -pi/2
-              v_stop = v_stop + 2*pi;
-          end
-          
-          if (alpha < v_start && alpha > v_stop) || (beta < v_start && beta > v_stop)
-              res = 1;
-          elseif (alpha > v_start && beta < v_stop)
-              res = 1;
-          else
+%           %first check if angles are smaller than -90 degrees
+%           if alpha <= -pi/2
+%               alpha = alpha + 2*pi;
+%           end
+%           if beta <= -pi/2
+%               beta = beta + 2*pi;
+%           end
+%           if v_start_ <= -pi/2
+%               v_start_ = v_start_ + 2*pi;
+%           end
+%           if v_stop_ <= -pi/2
+%               v_stop_ = v_stop_ + 2*pi;
+%           end
+%           
+%           %check that angles aren't equal to pi or -pi
+%           if v_start_ ~= pi
+%             v_start_ = mod(v_start_+pi+2*pi,2*pi)-pi;
+%           end
+%           if v_stop_ ~= pi
+%             v_stop_ = mod(v_stop_+pi+2*pi,2*pi)-pi;
+%           end
+%           if v_start_ < -pi/2
+%               v_start_ = v_start_ + 2*pi;
+%           end
+%           if v_stop_ < -pi/2
+%               v_stop_ = v_stop_ + 2*pi;
+%           end
+
+            
+          %now check if the chamber (alpha/beta) overlaps with given vent
+          %(v_start_/v_stop_)
+          if (v_start_ > alpha && v_stop_ > alpha) || (v_start_ < beta && v_stop_ < beta)
               res = 0;
+          elseif (v_start_ < 0 && v_stop_ > 0) && (v_start_ < beta) && (v_stop_ > alpha)
+              res = 0;
+          else 
+              res = 1;
           end
+            
+            
+          
+%           if (alpha < v_start_ && alpha > v_stop_) || (beta < v_start_ && beta > v_stop_)
+%               res = 1;
+%           elseif (alpha > v_start_ && beta < v_stop_)
+%               res = 1;
+%           else
+%               res = 0;
+%           end
       end
       

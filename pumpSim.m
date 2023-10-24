@@ -40,15 +40,19 @@ shaft2_torq_seq = shaft2_accel_seq * J2;
 c = CombustionChamberClass(45,0,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
 %later I think I can change the starting speed of the shafts independently
 %of the external torque to increase the flow, but for now, leave it at zero
-c = c.setSpeedShafts(0,0);
+c = c.setSpeedShafts(100,100);
 
+%VENT DEFINITIONS AND PLACEMENT:
+INLET = -1;
+OUTLET = 1;
 % %IN VENTS:
-c = c.insertVent(deg2rad(45),deg2rad(5));
-c = c.insertVent(deg2rad(-135),deg2rad(-175));
+c = c.insertVent(deg2rad(45),deg2rad(5),INLET); %#1
+c = c.insertVent(deg2rad(-135),deg2rad(-175),INLET); %#2
 
 %OUT VENTS:
-c = c.insertVent(deg2rad(0),deg2rad(-40));
-c = c.insertVent(deg2rad(180),deg2rad(140));
+c = c.insertVent(deg2rad(180),deg2rad(140),OUTLET); %#3
+c = c.insertVent(deg2rad(0),deg2rad(-40),OUTLET); %#4
+
 
 % % %IN VENTS:
 % c = c.insertVent(deg2rad(0),deg2rad(-40));
@@ -96,6 +100,15 @@ chamber2_openToVent(idx) = c.chamber2.openToVent;
 chamber3_openToVent(idx) = c.chamber3.openToVent;
 chamber4_openToVent(idx) = c.chamber4.openToVent;
 
+chamber1_openToVentNum(idx) = c.chamber1.openToVentNum;
+chamber1_openToVentType(idx) = c.chamber1.openToVentType;
+chamber2_openToVentNum(idx) = c.chamber2.openToVentNum;
+chamber2_openToVentType(idx) = c.chamber2.openToVentType;
+chamber3_openToVentNum(idx) = c.chamber3.openToVentNum;
+chamber3_openToVentType(idx) = c.chamber3.openToVentType;
+chamber4_openToVentNum(idx) = c.chamber4.openToVentNum;
+chamber4_openToVentType(idx) = c.chamber4.openToVentType;
+
 pos_chamber1_start(idx) = c.chamber1.c_start;
 pos_chamber1_end(idx) = c.chamber1.c_end;
 pos_chamber4_start(idx) = c.chamber4.c_start;
@@ -106,53 +119,53 @@ moles2(idx) = c.chamber2.moles;
 moles3(idx) = c.chamber3.moles;
 moles4(idx) = c.chamber4.moles;
 
-ext_torque1(idx) = external_torque_vane1;
-ext_torque2(idx) = external_torque_vane2;
+ext_torque1(idx) = 0;%external_torque_vane1;
+ext_torque2(idx) = 0;%external_torque_vane2;
 
 del_t = 1e-6; %seconds
 N = 3e5/2;
 total_time = del_t*N
 
 for t = del_t:del_t:N*del_t %some arbitrary end time
-    if idx == 21616
+    if idx == 437
         idx;
     end
-    external_torque_vane1 = -c.int_torque_shaft1;
-    external_torque_vane2 = -c.int_torque_shaft2;
+    external_torque_vane1 = 0;%-c.int_torque_shaft1;
+    external_torque_vane2 = 0;%-c.int_torque_shaft2;
     
-    if pos1(idx) < deg2rad(112.5)
-        external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(1);
-    elseif (pos1(idx) >= deg2rad(112.5)) && (pos1(idx) < deg2rad(180))
-        external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(2);
-    elseif (pos1(idx) >= deg2rad(180)) && (pos1(idx) < deg2rad(202.5))
-        external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(3);
-    elseif (pos1(idx) >= deg2rad(202.5)) && (pos1(idx) < deg2rad(225))
-        external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(4);
-    elseif (pos1(idx) >= deg2rad(225)) && (pos1(idx) < deg2rad(292.5))
-        external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(5);
-    elseif (pos1(idx) >= deg2rad(292.5)) && (pos1(idx) < deg2rad(360))
-        external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(6);
-    else
-        idx;
-    end
-    if pos2(idx) < deg2rad(22.5)
-        external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(1);
-    elseif (pos2(idx) >= deg2rad(22.5)) && (pos2(idx) < deg2rad(45))
-        external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(2);
-    elseif (pos2(idx) >= deg2rad(45)) && (pos2(idx) < deg2rad(112.5))
-        external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(3);
-    elseif (pos2(idx) >= deg2rad(112.5)) && (pos2(idx) < deg2rad(180))
-        external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(4);
-    elseif (pos2(idx) >= deg2rad(180)) && (pos2(idx) < deg2rad(202.5))
-        external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(5);
-    elseif (pos2(idx) >= deg2rad(202.5)) && (pos2(idx) < deg2rad(225))
-        external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(6);
-    else
-        idx;
-    end
+%     if pos1(idx) < deg2rad(112.5)
+%         external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(1);
+%     elseif (pos1(idx) >= deg2rad(112.5)) && (pos1(idx) < deg2rad(180))
+%         external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(2);
+%     elseif (pos1(idx) >= deg2rad(180)) && (pos1(idx) < deg2rad(202.5))
+%         external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(3);
+%     elseif (pos1(idx) >= deg2rad(202.5)) && (pos1(idx) < deg2rad(225))
+%         external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(4);
+%     elseif (pos1(idx) >= deg2rad(225)) && (pos1(idx) < deg2rad(292.5))
+%         external_torque_vane1 = external_torque_vane1 + shaft1_torq_seq(5);
+%     elseif (pos1(idx) >= deg2rad(292.5)) && (pos1(idx) < deg2rad(360))
+%         external_torque_vane1 = external_torque_vane1 - shaft1_torq_seq(6);
+%     else
+%         idx;
+%     end
+%     if pos2(idx) < deg2rad(22.5)
+%         external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(1);
+%     elseif (pos2(idx) >= deg2rad(22.5)) && (pos2(idx) < deg2rad(45))
+%         external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(2);
+%     elseif (pos2(idx) >= deg2rad(45)) && (pos2(idx) < deg2rad(112.5))
+%         external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(3);
+%     elseif (pos2(idx) >= deg2rad(112.5)) && (pos2(idx) < deg2rad(180))
+%         external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(4);
+%     elseif (pos2(idx) >= deg2rad(180)) && (pos2(idx) < deg2rad(202.5))
+%         external_torque_vane2 = external_torque_vane2 + shaft2_torq_seq(5);
+%     elseif (pos2(idx) >= deg2rad(202.5)) && (pos2(idx) < deg2rad(225))
+%         external_torque_vane2 = external_torque_vane2 - shaft2_torq_seq(6);
+%     else
+%         idx;
+%     end
     
-    ext_torque1(idx) = external_torque_vane1;
-    ext_torque2(idx) = external_torque_vane2;
+    ext_torque1(idx) = 0;%external_torque_vane1;
+    ext_torque2(idx) = 0;%external_torque_vane2;
 
     c = c.moveShafts(del_t,external_torque_vane1,external_torque_vane2); %here is where we apply external torque
     idx = idx+1;
@@ -188,10 +201,18 @@ for t = del_t:del_t:N*del_t %some arbitrary end time
     temp4(idx) = c.chamber4.temperature;
     
     chamber1_openToVent(idx) = c.chamber1.openToVent;
+    chamber1_openToVentNum(idx) = c.chamber1.openToVentNum;
+    chamber1_openToVentType(idx) = c.chamber1.openToVentType;
     chamber2_openToVent(idx) = c.chamber2.openToVent;
+    chamber2_openToVentNum(idx) = c.chamber2.openToVentNum;
+    chamber2_openToVentType(idx) = c.chamber2.openToVentType;
     chamber3_openToVent(idx) = c.chamber3.openToVent;
+    chamber3_openToVentNum(idx) = c.chamber3.openToVentNum;
+    chamber3_openToVentType(idx) = c.chamber3.openToVentType;
     chamber4_openToVent(idx) = c.chamber4.openToVent;
-    
+    chamber4_openToVentNum(idx) = c.chamber4.openToVentNum;
+    chamber4_openToVentType(idx) = c.chamber4.openToVentType;
+
     moles1(idx) = c.chamber1.moles;
     moles2(idx) = c.chamber2.moles;
     moles3(idx) = c.chamber3.moles;
