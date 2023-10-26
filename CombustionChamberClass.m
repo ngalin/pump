@@ -30,13 +30,20 @@ classdef CombustionChamberClass
       int_torque_shaft2
       
       %vents:
+
       vent_number = 0;
       vent_start = [];
       vent_stop = [];
       vent_dir = [];
+      inlet_pressure = -1;
+      inlet_temperature = -1;
+      outlet_pressure = -1;
+      outlet_temperature = -1;
       
       %constants:
       polytropic_idx = 1.3
+      INLET = -1;
+      OUTLET = 1;
       
    end
    methods
@@ -67,6 +74,16 @@ classdef CombustionChamberClass
           obj.vent_start(obj.vent_number) = v_start;
           obj.vent_stop(obj.vent_number) = v_stop;
           obj.vent_dir(obj.vent_number) = dir;
+      end
+      
+      function obj = setInletPressureTemperature(obj, pressure, temperature)
+          obj.inlet_pressure = pressure;
+          obj.inlet_temperature = temperature;
+      end
+      
+      function obj = setOutletPressureTemperature(obj, pressure, temperature)
+          obj.outlet_pressure = pressure;
+          obj.outlet_temperature = temperature;
       end
       
       function obj = initialiseChamberSpeedAccel(obj,speed,acceleration)
@@ -244,16 +261,36 @@ classdef CombustionChamberClass
           obj.chamber4 = obj.chamber4.updatePressureTemperature();
 
           if obj.chamber1.openToVent
-              obj.chamber1 = obj.chamber1.updatePressureTemperatureAtmospheric();
+              %obj.chamber1 = obj.chamber1.setPressureTemperatureAtmospheric();
+              if obj.chamber1.openToVentType == obj.INLET
+                obj.chamber1 = obj.chamber1.setPressureTemperatureVent(obj.inlet_pressure,obj.inlet_temperature);
+              elseif obj.chamber1.openToVent == obj.OUTLET
+                  obj.chamber1 = obj.chamber1.setPressureTemperatureVent(obj.outlet_pressure,obj.outlet_temperature);
+              end
           end
           if obj.chamber2.openToVent
-              obj.chamber2 = obj.chamber2.updatePressureTemperatureAtmospheric();
+              %obj.chamber2 = obj.chamber2.setPressureTemperatureAtmospheric();
+              if obj.chamber2.openToVentType == obj.INLET
+                obj.chamber2 = obj.chamber2.setPressureTemperatureVent(obj.inlet_pressure,obj.inlet_temperature);
+              elseif obj.chamber2.openToVent == obj.OUTLET
+                  obj.chamber2 = obj.chamber2.setPressureTemperatureVent(obj.outlet_pressure,obj.outlet_temperature);
+              end              
           end
           if obj.chamber3.openToVent
-              obj.chamber3 = obj.chamber3.updatePressureTemperatureAtmospheric();
+              %obj.chamber3 = obj.chamber3.setPressureTemperatureAtmospheric();
+              if obj.chamber3.openToVentType == obj.INLET
+                obj.chamber3 = obj.chamber3.setPressureTemperatureVent(obj.inlet_pressure,obj.inlet_temperature);
+              elseif obj.chamber3.openToVent == obj.OUTLET
+                  obj.chamber3 = obj.chamber3.setPressureTemperatureVent(obj.outlet_pressure,obj.outlet_temperature);
+              end              
           end
           if obj.chamber4.openToVent
-              obj.chamber4 = obj.chamber4.updatePressureTemperatureAtmospheric();
+              %obj.chamber4 = obj.chamber4.setPressureTemperatureAtmospheric();
+              if obj.chamber4.openToVentType == obj.INLET
+                obj.chamber4 = obj.chamber4.setPressureTemperatureVent(obj.inlet_pressure,obj.inlet_temperature);
+              elseif obj.chamber4.openToVent == obj.OUTLET
+                  obj.chamber4 = obj.chamber4.setPressureTemperatureVent(obj.outlet_pressure,obj.outlet_temperature);
+              end              
           end     
       end
       
@@ -342,10 +379,10 @@ classdef CombustionChamberClass
 end
 
       function res = checkChamberOpenToVent(c_start,c_end,v_start,v_stop)
-          alpha = round(c_start,4); %this angle is between -180 and 180
-          beta =  round(c_end,4);   %this angle is between -180 and 180
-          v_start_ = round(v_start,4); %this angle is between -180 and 180
-          v_stop_ = round(v_stop,4); %this angle is between -180 and 180
+          alpha = c_start;%round(c_start,4); %this angle is between -180 and 180
+          beta =  c_end;%round(c_end,4);   %this angle is between -180 and 180
+          v_start_ = v_start;%round(v_start,4); %this angle is between -180 and 180
+          v_stop_ = v_stop;%round(v_stop,4); %this angle is between -180 and 180
 
           %locate mid-point, and normalise all the angles around this mid
           %angle

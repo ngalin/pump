@@ -74,9 +74,15 @@ classdef ChamberClass
           obj.openToVentType = 0;
       end
       
-      function obj = updatePressureTemperatureAtmospheric(obj)
+      function obj = setPressureTemperatureAtmospheric(obj)
           obj.pressure = obj.atmospheric_pressure;
           obj.temperature = obj.atmospheric_temperature;
+          obj.moles = obj.calcMoles();
+      end
+      
+      function obj = setPressureTemperatureVent(obj,pressure,temperature)
+          obj.pressure = pressure;
+          obj.temperature = temperature;
           obj.moles = obj.calcMoles();
       end
       
