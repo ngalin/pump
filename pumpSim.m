@@ -1,4 +1,5 @@
 close all;clear clear all;
+pressure_difference = 98e3;
 
 ext_pressure = 100e3; %[Pa]
 ext_temperature = 295; %[K]
@@ -21,21 +22,25 @@ J2 = J1; %[kgm^2] - moment of inertia of vane
 c = CombustionChamberClass(45,0,40,J1,J2,r,R,d,ext_pressure,ext_temperature);
 
 %speed, motion profile:
-time_step = 0.01*4;%[second]
+rpm = 50;
+time_step = 1/(rpm/60)/8; % 0.16;%5;%[second]
 shaft1_motion_seq = [45, 180, 225, 360, 405, 540, 585, 720, 765]; %[degrees]
 shaft2_motion_seq = [0, 45, 180, 225, 360, 405, 540, 585, 720]; %[degrees]
 
 %need to calculate the acceleration required to move from one position to
 %next, taking into account the starting speed of the shafts
-starting_speed = 0;
+%CORRECTION - this is not necessary, instead just update the
+%"time_step" variable above
+starting_speed = deg2rad(90)/time_step/2-0.1;
+starting_speed = starting_speed;%/ 2;
 c = c.setSpeedShafts(starting_speed,starting_speed);
 
 % shaft1_dist_seq = shaft1_motion_seq(2:end) - shaft1_motion_seq(1:end-1);
 % shaft1_halfDist_seq = shaft1_dist_seq / 2;
 shaft1_halfDist_seq = deg2rad([67.5, 67.5, 22.5, 22.5, 67.5, 67.5, 22.5, 22.5, 67.5, 67.5, 22.5, 22.5]);
-shaft1_accel_seq = (shaft1_halfDist_seq - starting_speed * time_step) / time_step^2; %not multiplying by two, because we increase and decrease speed over the interval, to have starting speed, equal to ending speed, d = a*t^2/2
+shaft1_accel_seq = (2*shaft1_halfDist_seq - 2*starting_speed * time_step) / time_step^2; %not multiplying by two, because we increase and decrease speed over the interval, to have starting speed, equal to ending speed, d = a*t^2/2
 shaft2_halfDist_seq = deg2rad([22.5, 22.5, 67.5, 67.5, 22.5, 22.5, 67.5, 67.5, 22.5, 22.5, 67.5, 67.5]);
-shaft2_accel_seq = (shaft2_halfDist_seq - starting_speed * time_step) / time_step^2;
+shaft2_accel_seq = (2*shaft2_halfDist_seq - 2*starting_speed * time_step) / time_step^2; 
 
 %converting the acceleration to torque: (this is the external torque to be
 %applied to vanes as they move over the angular intervals given in
@@ -45,14 +50,12 @@ shaft2_accel_seq = (shaft2_halfDist_seq - starting_speed * time_step) / time_ste
 shaft1_torq_seq = shaft1_accel_seq * J1;
 shaft2_torq_seq = shaft2_accel_seq * J2;
 
-
-
 %VENT DEFINITIONS AND PLACEMENT:
 INLET = -1;
 OUTLET = 1;
 inlet_pressure = 100e3;
 inlet_temperature = 295; 
-outlet_pressure = 200e3;
+outlet_pressure = inlet_pressure + pressure_difference;
 outlet_temperature = 295;
 c = c.setInletPressureTemperature(inlet_pressure,inlet_temperature);
 c = c.setOutletPressureTemperature(outlet_pressure,outlet_temperature);
@@ -121,7 +124,7 @@ moles4(idx) = c.chamber4.moles;
 ext_torque1(idx) = external_torque_vane1;
 ext_torque2(idx) = external_torque_vane2;
 
-del_t = 1e-6*4; %seconds
+del_t = 1e-6*10; %seconds
 N = 3e5/2*4;
 total_time = del_t*N
 
@@ -224,71 +227,4 @@ for t = del_t:del_t:N*del_t %some arbitrary end time
     end
 end
 
-total_moles = moles1 + moles2 + moles3 + moles4;
- 
-%calculating various pump performance parameters:
-fprintf("The pump chamber dimensions are: \n");
-fprintf("\t outer radius: %.2f [mm],\n",R*1000);
-fprintf("\t inner radius: %.2f [mm],\n",r*1000);
-fprintf("\t thickness: %.2f [mm],\n",d*1000);
-fprintf("\t minimum volume: %.2f [mL],\n",2*min(vol1)*1e6);
-fprintf("\t maximum volume: %.2f [mL].\n",2*max(vol1)*1e6);
-min_volume = min(vol1);
-max_volume = max(vol1);
-delta_vol = (max_volume - min_volume)*1e6;
-fprintf("The volume moved in/out is: %.2f mL\n",delta_vol);
-fprintf("The pressure differential is: %.2f [kPa] (%.2f psi)\n",(outlet_pressure-inlet_pressure)/1e3,0.145038*(outlet_pressure-inlet_pressure)/1e3);
-fprintf("The theoretical work done (area under the PV rectangle) is: %.2f [J]\n",(outlet_pressure-inlet_pressure)*(max(vol1)-min(vol1))*4);
-
-end_idx = 55541;
-vol_IN = 0;
-del_vol = vol1(2:end_idx) - vol1(1:end_idx-1);
-vol_IN = vol_IN + sum(del_vol(chamber1_openToVentType(1:end_idx) == INLET));
-del_vol = vol2(2:end_idx) - vol2(1:end_idx-1);
-vol_IN = vol_IN + sum(del_vol(chamber2_openToVentType(1:end_idx-1) == INLET));
-del_vol = vol3(2:end_idx) - vol3(1:end_idx-1);
-vol_IN = vol_IN + sum(del_vol(chamber3_openToVentType(1:end_idx) == INLET));
-del_vol = vol4(2:end_idx) - vol4(1:end_idx-1);
-vol_IN = vol_IN + sum(del_vol(chamber4_openToVentType(1:end_idx-1) == INLET));
-fprintf("Volume INLET: %.2f mL\n", vol_IN*1e6);
-
-vol_OUT = 0;
-del_vol = vol1(2:end_idx) - vol1(1:end_idx-1);
-vol_OUT = vol_OUT + sum(del_vol(chamber1_openToVentType(1:end_idx-1) == OUTLET));
-del_vol = vol2(2:end_idx) - vol2(1:end_idx-1);
-vol_OUT = vol_OUT + sum(del_vol(chamber2_openToVentType(1:end_idx) == OUTLET));
-del_vol = vol3(2:end_idx) - vol3(1:end_idx-1);
-vol_OUT = vol_OUT + sum(del_vol(chamber3_openToVentType(1:end_idx-1) == OUTLET));
-del_vol = vol4(2:end_idx) - vol4(1:end_idx-1);
-vol_OUT = vol_OUT + sum(del_vol(chamber4_openToVentType(1:end_idx) == OUTLET));
-fprintf("Volume OUTLET: %.2f mL\n", vol_OUT*1e6);
-
-fprintf("This inlet/outlet motion of fluid happens in: %.2f [ms]\n",sum(del_t*end_idx)*1e3);
-fprintf("This translates to a flow rate of: %.2f [LPM]\n", vol_IN*1e6/1000 / (sum(del_t*end_idx))*60);
-
-fprintf("The average speed of rotation of the vanes inside the chamber is: %.f [RPM]\n", (mean([speed1(1:end_idx) speed2(1:end_idx)]))*60/(2*pi));
-fprintf("The average (min/max) torque required from electrical machine 1 is: %f (%f, %f) [Nm]\n", mean(ext_torque1(1:end_idx)), min(ext_torque1(1:end_idx)), max(ext_torque1(1:end_idx)));
-fprintf("The average (min/max) torque required from electrical machine 2 is: %f (%f, %f) [Nm]\n", mean(ext_torque2(1:end_idx)), min(ext_torque2(1:end_idx)), max(ext_torque2(1:end_idx)));
-
-%work calculations, work is: torque x del_pos
-del_pos1 = pos1(2:end_idx) - pos1(1:end_idx-1);
-work1 = del_pos1 .* ext_torque1(1:end_idx-1);
-fprintf("The work done by EM1 over this period of time is: %.2f [J]\n", sum(work1));
-del_pos2 = pos2(2:end_idx) - pos2(1:end_idx-1);
-work2 = del_pos2 .* ext_torque2(1:end_idx-1);
-fprintf("The work done by EM2 over this period of time is: %.2f [J]\n", sum(work2));
-fprintf("The total work done by EMs is: %.2f [J]\n", (sum(work1)+sum(work2)));
-
-%power calculations, power is: torque x speed
-power1 = ext_torque1(1:end_idx) .* speed1(1:end_idx);
-power2 = ext_torque2(1:end_idx) .* speed2(1:end_idx);
-fprintf("The power required from EM1 over this period - ave (min, max) is: %.2f (%.2f, %.2f) [W]\n", mean(power1), min(power1), max(power1));
-fprintf("The power required from EM2 over this period - ave (min, max) is: %.2f (%.2f, %.2f) [W]\n", mean(power2), min(power2), max(power2));
-
-fprintf("We can use the torque required/delivered by EMs to calculate the relative (to inlet) pressure of the fluid inside the pump: force = torque / lever_arm, and pressure = force / area.\n");
-fprintf("Knowing the moment of inertia of the vanes, and the force we need to apply to accelerate the vanes in order to achieve the motion we want,\n");
-fprintf("we know that any force/torque on top of that is overcoming the force due to a pressure differential between the inlet/outlet chambers. \n");
-fprintf("So, we use the 'internal torque', and calculate the pressure differential to be: %.2f [kPa].\n",mean(abs(torque1 / lever_arm / vane_area / 1e3 / 2)));
-
-
-%print out chamber dimensions:
+performanceChars
